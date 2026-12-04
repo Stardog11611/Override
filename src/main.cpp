@@ -31,19 +31,6 @@ pros::Motor toggleMotor(8, pros::MotorGearset::green);
 // Pneumatics
 pros::adi::Pneumatics clawPiston('A', false);
 
-// Inertial Sensor on port 10
-pros::Imu imu(10);
-
-// tracking wheels - WE DON'T HAVE ANY YET
-// horizontal tracking wheel encoder. Rotation sensor, port 20, not reversed
-pros::Rotation horizontalEnc(20);
-// vertical tracking wheel encoder. Rotation sensor, port 11, reversed
-pros::Rotation verticalEnc(-11);
-// horizontal tracking wheel. 2.75" diameter, 5.75" offset, back of the robot (negative)
-lemlib::TrackingWheel horizontal(&horizontalEnc, lemlib::Omniwheel::NEW_275, -5.75);
-// vertical tracking wheel. 2.75" diameter, 2.5" offset, left of the robot (negative)
-lemlib::TrackingWheel vertical(&verticalEnc, lemlib::Omniwheel::NEW_275, -2.5);
-
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&leftMotors, // left motor group
                               &rightMotors, // right motor group
@@ -52,6 +39,21 @@ lemlib::Drivetrain drivetrain(&leftMotors, // left motor group
                               450, // drivetrain rpm is 450
                               8 // horizontal drift 8 with traction wheels. 2 without?
 );
+
+// I took a lot out from the original lemlib example project https://github.com/LemLib/LemLib/blob/stable/src/main.cpp
+
+// Inertial Sensor on port 10
+pros::Imu imu(10);
+
+// tracking wheels
+// horizontal tracking wheel encoder. Rotation sensor, port 20, not reversed
+pros::Rotation horizontalEnc(20);
+// vertical tracking wheel encoder. Rotation sensor, port 11, reversed
+pros::Rotation verticalEnc(-11);
+// horizontal tracking wheel. 2.75" diameter, 5.75" offset, back of the robot (negative)
+lemlib::TrackingWheel horizontal(&horizontalEnc, lemlib::Omniwheel::NEW_275, -5.75);
+// vertical tracking wheel. 2.75" diameter, 2.5" offset, left of the robot (negative)
+lemlib::TrackingWheel vertical(&verticalEnc, lemlib::Omniwheel::NEW_275, -2.5);
 
 // lateral motion controller
 lemlib::ControllerSettings linearController(10, // proportional gain (kP)
@@ -197,7 +199,20 @@ void opcontrol() {
         // move the chassis with curvature drive
         chassis.arcade(leftY, rightX);
 
-        // buttons
+        // buttons        
+        if(controller.get_digital(DIGITAL_L2)){
+            toggleMotor.move_velocity(200);
+        }
+        else{
+            toggleMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+            toggleMotor.move_velocity(0);
+        }
+
+        if(controller.get_digital(DIGITAL_B)){
+            toggleMotor.move_velocity(-50);
+        }
+
+
         if(controller.get_digital(DIGITAL_R1)){
             winchMotors.move_velocity(600);
         }
@@ -207,10 +222,10 @@ void opcontrol() {
         }
 
         if(controller.get_digital(DIGITAL_R2)){
-            winchMotors.move_velocity(-150);
+            winchMotors.move_velocity(-300);
         }
 
-        if(controller.get_digital(DIGITAL_L1)){
+        if(controller.get_digital(DIGITAL_RIGHT)){
             if(clawPistonExtended){
                 clawPiston.retract();
                 clawPistonExtended = false;
@@ -221,18 +236,6 @@ void opcontrol() {
                 clawPistonExtended = true;
                 pros::delay(200);
             }
-        }
-
-        if(controller.get_digital(DIGITAL_L2)){
-            toggleMotor.move_velocity(200);
-        }
-        else{
-            toggleMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-            toggleMotor.move_velocity(0);
-        }
-
-        if(controller.get_digital(DIGITAL_DOWN)){
-            toggleMotor.move_velocity(-50);
         }
 
         // delay to save resources
