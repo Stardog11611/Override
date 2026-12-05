@@ -1,106 +1,4 @@
 #include "main.h"
-#include "pros/adi.hpp"
-#include "lemlib/api.hpp" // IWYU pragma: keep
-
-// controller
-pros::Controller controller(pros::E_CONTROLLER_MASTER);
-
-// motors and motor groups
-// drivetrain
-uint8_t leftFrontPort = -13; //use these variables so i can easily change port im to lazy rn tho
-uint8_t leftLittlePort = -14;
-uint8_t leftBackPort = -15;
-pros::Motor leftFrontMotor(leftFrontPort, pros::MotorGearset::blue);
-pros::Motor leftLittleMotor(leftLittlePort, pros::MotorGearset::green);
-pros::Motor leftBackMotor(leftBackPort, pros::MotorGearset::blue);
-
-uint8_t rightFrontPort = 18; //use these variables so i can easily change port im to lazy rn tho
-uint8_t rightLittlePort = 17;
-uint8_t rightBackPort = 16;
-pros::Motor rightFrontMotor(rightFrontPort, pros::MotorGearset::blue);
-pros::Motor rightLittleMotor(rightLittlePort, pros::MotorGearset::green);
-pros::Motor rightBackMotor(rightBackPort, pros::MotorGearset::blue);
-
-pros::MotorGroup leftMotors({leftFrontPort, leftLittlePort, leftBackPort}); // left motors - idk if setting gears to blue will work with leftLittleMotor
-pros::MotorGroup rightMotors({rightFrontPort, rightLittlePort, rightBackPort}); // right motors - see above
-// winch
-pros::MotorGroup winchMotors({-1, 9}, pros::MotorGearset::blue); // winch motors - up is positive
-// toggle motor
-pros::Motor toggleMotor(8, pros::MotorGearset::green);
-
-// Pneumatics
-pros::adi::Pneumatics clawPiston('A', false);
-
-// drivetrain settings
-lemlib::Drivetrain drivetrain(&leftMotors, // left motor group
-                              &rightMotors, // right motor group
-                              10, // 10 inch track width - it's 10.25 center to center, but 9.5 in between wheels
-                              3.25, // using 3.25" wheels
-                              450, // drivetrain rpm is 450
-                              8 // horizontal drift 8 with traction wheels. 2 without?
-);
-
-// I took a lot out from the original lemlib example project https://github.com/LemLib/LemLib/blob/stable/src/main.cpp
-
-// Inertial Sensor on port 10
-pros::Imu imu(10);
-
-// tracking wheels
-// horizontal tracking wheel encoder. Rotation sensor, port 20, not reversed
-pros::Rotation horizontalEnc(20);
-// vertical tracking wheel encoder. Rotation sensor, port 11, reversed
-pros::Rotation verticalEnc(-11);
-// horizontal tracking wheel. 2.75" diameter, 5.75" offset, back of the robot (negative)
-lemlib::TrackingWheel horizontal(&horizontalEnc, lemlib::Omniwheel::NEW_275, -5.75);
-// vertical tracking wheel. 2.75" diameter, 2.5" offset, left of the robot (negative)
-lemlib::TrackingWheel vertical(&verticalEnc, lemlib::Omniwheel::NEW_275, -2.5);
-
-// lateral motion controller
-lemlib::ControllerSettings linearController(10, // proportional gain (kP)
-                                            0, // integral gain (kI)
-                                            3, // derivative gain (kD)
-                                            3, // anti windup
-                                            1, // small error range, in inches
-                                            100, // small error range timeout, in milliseconds
-                                            3, // large error range, in inches
-                                            500, // large error range timeout, in milliseconds
-                                            20 // maximum acceleration (slew)
-);
-
-// angular motion controller
-lemlib::ControllerSettings angularController(2, // proportional gain (kP)
-                                             0, // integral gain (kI)
-                                             10, // derivative gain (kD)
-                                             3, // anti windup
-                                             1, // small error range, in degrees
-                                             100, // small error range timeout, in milliseconds
-                                             3, // large error range, in degrees
-                                             500, // large error range timeout, in milliseconds
-                                             0 // maximum acceleration (slew)
-);
-
-// sensors for odometry
-lemlib::OdomSensors sensors(&vertical, // vertical tracking wheel
-                            nullptr, // vertical tracking wheel 2, set to nullptr as we don't have a second one
-                            &horizontal, // horizontal tracking wheel
-                            nullptr, // horizontal tracking wheel 2, set to nullptr as we don't have a second one
-                            &imu // inertial sensor
-);
-
-// input curve for throttle input during driver control
-lemlib::ExpoDriveCurve throttleCurve(3, // joystick deadband out of 127
-                                     10, // minimum output where drivetrain will move out of 127
-                                     1.019 // expo curve gain
-);
-
-// input curve for steer input during driver control
-lemlib::ExpoDriveCurve steerCurve(3, // joystick deadband out of 127
-                                  10, // minimum output where drivetrain will move out of 127
-                                  1.019 // expo curve gain
-);
-
-// create the chassis
-lemlib::Chassis chassis(drivetrain, linearController, angularController, sensors, &throttleCurve, &steerCurve);
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -127,12 +25,18 @@ void initialize() {
             pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
             pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
             pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+            pros::lcd::print(3, "Lift position: ", getLiftPosition());
             // log position telemetry
             lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
             // delay to save resources
             pros::delay(50);
         }
     });
+
+    liftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    toggleMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
+    // liftMotors.tare_position(); I think it does this
 }
 
 /**
@@ -190,7 +94,11 @@ void opcontrol() {
     // controller
     // loop to continuously update motors
 
-    bool clawPistonExtended = false;
+    bool pusherPistonExtended = false;
+
+    bool isLifting = false;
+    bool isClosing = false;
+    bool isToggling = false;
 
     while (true) {
         // get joystick positions
@@ -199,41 +107,60 @@ void opcontrol() {
         // move the chassis with curvature drive
         chassis.arcade(leftY, rightX);
 
-        // buttons        
-        if(controller.get_digital(DIGITAL_L2)){
-            toggleMotor.move_velocity(200);
+        // TOGGLE CONTROLS        
+        if (controller.get_digital(DIGITAL_L2)){
+            setToggleSpeed(200);
+            isToggling = true;
         }
-        else{
-            toggleMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-            toggleMotor.move_velocity(0);
+        else if (controller.get_digital(DIGITAL_RIGHT)){
+            setToggleSpeed(-50);
+            isToggling = true;
         }
-
-        if(controller.get_digital(DIGITAL_B)){
-            toggleMotor.move_velocity(-50);
-        }
-
-
-        if(controller.get_digital(DIGITAL_R1)){
-            winchMotors.move_velocity(600);
-        }
-        else{
-            winchMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-            winchMotors.move_velocity(0);
+        else if (isToggling){
+            setToggleSpeed(0);
+            isToggling = false;
         }
 
-        if(controller.get_digital(DIGITAL_R2)){
-            winchMotors.move_velocity(-300);
+        // LIFT CONTROLS
+        if (controller.get_digital(DIGITAL_R1)){
+            setLiftSpeed(600);
+            isLifting = true;
+        }
+        else if(controller.get_digital(DIGITAL_R2)){
+            setLiftSpeed(-300);
+            isLifting = true;
+        }
+        else if (isLifting){
+            setLiftSpeed(0);
+            isLifting = false;
+        }
+        if(controller.get_digital(DIGITAL_X)){
+            liftOffGround();
         }
 
-        if(controller.get_digital(DIGITAL_RIGHT)){
-            if(clawPistonExtended){
-                clawPiston.retract();
-                clawPistonExtended = false;
+        // CLAW CONTROLS
+        if(controller.get_digital(DIGITAL_L1)){
+            setClawSpeed(200);
+            isClosing = true;
+        }
+        else if (isClosing){
+            setClawSpeed(0);
+            isClosing = false;
+        }
+        if(controller.get_digital(DIGITAL_DOWN)){
+            openClaw();
+        }
+
+        // PUSHER CONTROLS
+        if(controller.get_digital(DIGITAL_Y)){
+            if(pusherPistonExtended){
+                pusherPiston.retract();
+                pusherPistonExtended = false;
                 pros::delay(200);
             }
             else{
-                clawPiston.extend();
-                clawPistonExtended = true;
+                pusherPiston.extend();
+                pusherPistonExtended = true;
                 pros::delay(200);
             }
         }

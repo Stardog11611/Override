@@ -75,6 +75,13 @@ void opcontrol(void);
  * You can add C++-only headers here
  */
 //#include <iostream>
+#include "customHeaders/globals.hpp"
+#include "customHeaders/lift.hpp"
+#include "customHeaders/claw.hpp"
+#include "customHeaders/toggle.hpp"
+#include "pros/adi.hpp"
+#include "lemlib/api.hpp" // IWYU pragma: keep
+
 #endif
 
 #endif  // _PROS_MAIN_H_
