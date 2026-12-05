@@ -5,16 +5,16 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // motors and motor groups
 // drivetrain
-signed char leftFrontPort = -13; //use these variables so i can easily change port im to lazy rn tho
-signed char leftLittlePort = -14;
-signed char leftBackPort = -15;
+signed char leftFrontPort = -12; //use these variables so i can easily change port im to lazy rn tho
+signed char leftLittlePort = -13;
+signed char leftBackPort = -14;
 pros::Motor leftFrontMotor(leftFrontPort, pros::MotorGearset::blue);
 pros::Motor leftLittleMotor(leftLittlePort, pros::MotorGearset::green);
 pros::Motor leftBackMotor(leftBackPort, pros::MotorGearset::blue);
 
 signed char rightFrontPort = 18; //use these variables so i can easily change port im to lazy rn tho
-signed char rightLittlePort = 17;
-signed char rightBackPort = 16;
+signed char rightLittlePort = 19;
+signed char rightBackPort = 17;
 pros::Motor rightFrontMotor(rightFrontPort, pros::MotorGearset::blue);
 pros::Motor rightLittleMotor(rightLittlePort, pros::MotorGearset::green);
 pros::Motor rightBackMotor(rightBackPort, pros::MotorGearset::blue);
@@ -22,11 +22,11 @@ pros::Motor rightBackMotor(rightBackPort, pros::MotorGearset::blue);
 pros::MotorGroup leftMotors({leftFrontPort, leftLittlePort, leftBackPort}); // left motors - idk if setting gears to blue will work with leftLittleMotor
 pros::MotorGroup rightMotors({rightFrontPort, rightLittlePort, rightBackPort}); // right motors - see above
 // lift
-pros::MotorGroup liftMotors({-1, 9}, pros::MotorGearset::blue, pros::v5::MotorUnits::degrees); // lift motors - up is positive
+pros::MotorGroup liftMotors({-4, 9}, pros::MotorGearset::blue, pros::v5::MotorUnits::degrees); // lift motors - up is positive
 // toggle motor
 pros::Motor toggleMotor(8, pros::MotorGearset::green);
 // claw motor
-pros::Motor clawMotor(10, pros::MotorGearset::green);
+pros::Motor clawMotor(5, pros::MotorGearset::green);
 
 // Pneumatics
 pros::adi::Pneumatics pusherPiston('A', false);
