@@ -11,7 +11,7 @@ void setLiftSpeed(int rpm){
 void liftOffGround(){
    // if lift height is within 2 cm of ground, lift 1 cm otherwise do nothing.  getLiftPosition() < 5
    // add a thing to check this whenever intake voltage goes up while intaking?
-   if (true){
-      liftMotors.move_relative(70, 300);
+   if (getLiftPosition() < 140){
+      liftMotors.move_relative(140, 300);
    }
 }
