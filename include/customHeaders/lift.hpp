@@ -4,4 +4,6 @@ int getLiftPosition();
 
 void setLiftSpeed(int speed);
 
+void score();
+
 void liftOffGround();

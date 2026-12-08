@@ -7,7 +7,6 @@
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-    pros::lcd::initialize(); // initialize brain screen
     chassis.calibrate(); // calibrate sensors
 
     // the default rate is 50. however, if you need to change the rate, you
@@ -22,10 +21,10 @@ void initialize() {
     pros::Task screenTask([&]() {
         while (true) {
             // print robot location to the brain screen
-            pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-            pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-            pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-            pros::lcd::print(3, "Claw velocity: %f", clawMotor.get_actual_velocity());
+            pros::screen::print(TEXT_MEDIUM, 0, "X: %f", chassis.getPose().x); // x
+            pros::screen::print(TEXT_MEDIUM, 1, "Y: %f", chassis.getPose().y); // y
+            pros::screen::print(TEXT_MEDIUM, 2, "Theta: %f", chassis.getPose().theta); // heading
+            pros::screen::print(TEXT_MEDIUM, 3, "Claw velocity: %f", clawMotor.get_actual_velocity());
             // log position telemetry
             lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
             // delay to save resources
@@ -34,7 +33,7 @@ void initialize() {
     });
 
     liftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    toggleMotor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    toggleMotor.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
 
     // liftMotors.tare_position(); I think it does this
 }
@@ -98,7 +97,10 @@ void opcontrol() {
 
     bool isLifting = false;
     bool isClosing = false;
+    bool shouldGraspObject = false;
+    bool hasLiftedOffGround = false;
     bool isToggling = false;
+    int timeSlowed = 0;
 
     while (true) {
         // get joystick positions
@@ -124,18 +126,22 @@ void opcontrol() {
         // LIFT CONTROLS
         if (controller.get_digital(DIGITAL_R1)){
             setLiftSpeed(600);
+            if (shouldGraspObject && !isLifting){
+                shouldGraspObject = false;
+                hasLiftedOffGround = false;
+            }
             isLifting = true;
         }
         else if(controller.get_digital(DIGITAL_R2)){
-            setLiftSpeed(-300);
+            setLiftSpeed(-450);
             isLifting = true;
         }
         else if (isLifting){
             setLiftSpeed(0);
             isLifting = false;
         }
-        if(controller.get_digital(DIGITAL_X)){
-            liftOffGround();
+        if(controller.get_digital(DIGITAL_B)){
+            score();
         }
 
         // CLAW CONTROLS
@@ -143,12 +149,36 @@ void opcontrol() {
             setClawSpeed(200);
             isClosing = true;
         }
+        else if (shouldGraspObject){
+            setClawSpeed(10);
+            if (clawMotor.get_actual_velocity() == 0){
+                shouldGraspObject = false;
+                setClawSpeed(0);
+            }
+        }
         else if (isClosing){
             setClawSpeed(0);
             isClosing = false;
         }
         if(controller.get_digital(DIGITAL_DOWN)){
             openClaw();
+            shouldGraspObject = false;
+            hasLiftedOffGround = false;
+        }
+        if(isClosing && clawMotor.get_actual_velocity() <= 30){
+            if (timeSlowed > 15){
+                shouldGraspObject = true;
+                if (!hasLiftedOffGround){
+                    liftOffGround();
+                    hasLiftedOffGround = true;
+                }
+            }
+            else {
+                timeSlowed++;
+            }
+        }
+        else {
+            timeSlowed = 0;
         }
 
         // PUSHER CONTROLS
