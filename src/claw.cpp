@@ -9,5 +9,5 @@ void closeClaw(){
 }
 
 void openClaw(){
-   clawMotor.move_relative(-150, 200);
+   clawMotor.move_relative(-250, 200);
 }
