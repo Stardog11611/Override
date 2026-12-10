@@ -2,6 +2,8 @@
 #include "pros/adi.hpp"
 #include "lemlib/api.hpp" // IWYU pragma: keep
 
+// extern int timer;
+
 extern pros::Controller controller;
 
 extern signed char leftFrontPort;
@@ -23,6 +25,7 @@ extern pros::MotorGroup rightMotors;
 
 // lift
 extern pros::MotorGroup liftMotors;
+extern bool didJustScore;
 // toggle motor
 extern pros::Motor toggleMotor;
 // claw motor

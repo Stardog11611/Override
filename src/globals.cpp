@@ -1,5 +1,7 @@
 #include "main.h"
 
+
+// int timer = 0;
 // controller
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
@@ -23,6 +25,7 @@ pros::MotorGroup leftMotors({leftFrontPort, leftLittlePort, leftBackPort}); // l
 pros::MotorGroup rightMotors({rightFrontPort, rightLittlePort, rightBackPort}); // right motors - see above
 // lift
 pros::MotorGroup liftMotors({-4, 9}, pros::MotorGearset::blue, pros::v5::MotorUnits::degrees); // lift motors - up is positive
+bool didJustScore = false;
 // toggle motor
 pros::Motor toggleMotor(8, pros::MotorGearset::green);
 // claw motor

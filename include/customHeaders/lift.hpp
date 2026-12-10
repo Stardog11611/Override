@@ -6,4 +6,6 @@ void setLiftSpeed(int speed);
 
 void score();
 
+void goDown();
+
 void liftOffGround();

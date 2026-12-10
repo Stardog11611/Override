@@ -119,13 +119,25 @@ void opcontrol() {
     bool hasLiftedOffGround = false;
     bool isToggling = false;
     int timeSlowed = 0;
+    int time = 0;
+    int timeOfLastScore = 0;
 
     while (true) {
+        time += 10;
         // get joystick positions
         int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
         int rightX = controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
         // move the chassis with curvature drive
         chassis.arcade(leftY, rightX);
+
+        if (time > timeOfLastScore + 1000){
+            didJustScore = false;
+        }
+        if (leftY < -20 && didJustScore){
+            didJustScore = false;
+            pros::delay(100);
+            goDown();
+        }
 
         // TOGGLE CONTROLS        
         if (controller.get_digital(DIGITAL_L2)){
@@ -160,6 +172,7 @@ void opcontrol() {
         }
         if(controller.get_digital(DIGITAL_B)){
             score();
+            timeOfLastScore = time;
         }
 
         // CLAW CONTROLS
@@ -184,7 +197,7 @@ void opcontrol() {
             hasLiftedOffGround = false;
         }
         if(isClosing && clawMotor.get_actual_velocity() <= 30){
-            if (timeSlowed > 15){
+            if (timeSlowed > 80){
                 shouldGraspObject = true;
                 if (!hasLiftedOffGround){
                     liftOffGround();
@@ -192,7 +205,7 @@ void opcontrol() {
                 }
             }
             else {
-                timeSlowed++;
+                timeSlowed += 10;
             }
         }
         else {

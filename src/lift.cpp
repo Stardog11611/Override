@@ -12,7 +12,12 @@ void score(){
    liftMotors.move_relative(-300, 300);
    pros::delay(150);
    openClaw();
-   liftMotors.move_absolute(0, 450);
+   didJustScore = true;
+}
+
+void goDown(){
+   liftMotors.move_absolute(0,450);
+   closeClaw();
 }
 
 void liftOffGround(){

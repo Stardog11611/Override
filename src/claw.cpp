@@ -5,7 +5,7 @@ void setClawSpeed(int speed){
 }
 
 void closeClaw(){
-   setClawSpeed(200);
+   clawMotor.move_relative(500, 200);
 }
 
 void openClaw(){
