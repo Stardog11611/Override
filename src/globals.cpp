@@ -77,9 +77,9 @@ lemlib::ControllerSettings angularController(
     0, // integral gain (kI)
     60, // derivative gain (kD)
     3, // anti windup
-    1, // small error range, in inches
+    5, // small error range, in inches
     100, // small error range timeout, in milliseconds
-    3, // large error range, in inches
+    10, // large error range, in inches
     500, // large error range timeout, in milliseconds
     0 // maximum acceleration (slew)
 );

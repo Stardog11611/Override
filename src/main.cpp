@@ -64,18 +64,67 @@ void autonomous() {
     toggleMotor.tare_position();
     liftMotors.tare_position();
     toggleMotor.move_relative(360*5, 200);
-    liftMotors.move_relative(360*2, 300);
+    liftMotors.move_relative(360*1.25, 300);
     while ((toggleMotor.get_position() < 350*5)){
         pros::delay(10);
     }
     // turn to face heading 90 with a very long timeout
-    chassis.moveToPoint(0,14,10000,{},false);
-    liftMotors.move_relative(-360*2, 300);
-    while ((liftMotors.get_position() > 10)){
+    chassis.moveToPoint(0,14,3000,{},false);
+    liftMotors.move_absolute(0, 300);
+    while ((liftMotors.get_position() > 200)){
         pros::delay(10);
     }
     openClaw();
-    chassis.moveToPoint(0,9,3000,{.forwards = false});
+    // go back after placing
+    chassis.moveToPoint(0,3,2000,{.forwards = false}, false);
+    //turn horizontally and move that way
+    chassis.turnToPoint(18,23,20000,{},false);
+    chassis.moveToPoint(18,23,20000,{},false);
+    //turn to pin/cup and move to it and try to grab
+    chassis.turnToPoint(16,33,20000,{},false);
+    chassis.moveToPoint(16,33,20000,{.maxSpeed = 40},false);
+    clawMotor.move_relative(360*10, 200);
+    //move to the scoring area and move up claw
+    liftMotors.move_relative(360*3, 300);
+    while ((liftMotors.get_position() < 100)){
+        pros::delay(10);
+    }
+    chassis.moveToPoint(2,20,20000,{},false);
+    //score and back up
+    liftMotors.move_absolute(0, 300);
+    while ((liftMotors.get_position() > 360)){
+        pros::delay(10);
+    }
+    openClaw();
+    chassis.moveToPoint(10,31,20000,{.forwards = false},false);
+    //**OPTIONAL FOR ONLYT SCORING PIN**
+    liftMotors.move_absolute(360*1.9, 300);
+    // END OF OPTIONAL PART
+    //turn to next cup and yoink it
+    chassis.turnToPoint(-19,32.25,20000,{},false);
+    chassis.moveToPoint(-19,32.25,400,{},false);
+    chassis.moveToPoint(-19,32.25,2000,{.maxSpeed = 20},false);
+    clawMotor.move_relative(360*20, 200);
+    double cmpos = clawMotor.get_position();
+    while ((clawMotor.get_position() < cmpos+200)){
+        pros::delay(10);
+    }
+    liftMotors.move_absolute(360*3, 300);
+    while ((liftMotors.get_position() < 100)){
+        pros::delay(10);
+    }
+    //move to 2nd goal and score
+    chassis.turnToPoint(-12,48,20000,{},false);
+    chassis.moveToPoint(-12,48,1000,{},false);
+    liftMotors.move_absolute(0, 300);
+    while ((liftMotors.get_position() > 200)){
+        pros::delay(10);
+    }
+    openClaw();
+    //move to other toggle and toggle it
+    chassis.moveToPoint(-17,43,2000,{.forwards = false},false);
+    chassis.moveToPoint(-17,90,2000,{.forwards= false},false);
+    toggleMotor.move_relative(360*5, 200);
     // Move to x: 20 and y: 15, and face heading 90. Timeout set to 4000 ms
     // chassis.moveToPose(20, 15, 90, 4000);
     // // Move to x: 0 and y: 0 and face heading 270, going backwards. Timeout set to 4000ms
