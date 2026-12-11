@@ -26,6 +26,7 @@ extern pros::MotorGroup rightMotors;
 // lift
 extern pros::MotorGroup liftMotors;
 extern bool didJustScore;
+extern bool didJustLower;
 // toggle motor
 extern pros::Motor toggleMotor;
 // claw motor
