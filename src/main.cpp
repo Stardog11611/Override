@@ -81,8 +81,8 @@ void autonomous() {
     chassis.turnToPoint(18,23,20000,{},false);
     chassis.moveToPoint(18,23,20000,{},false);
     //turn to pin/cup and move to it and try to grab
-    chassis.turnToPoint(16,33,20000,{},false);
-    chassis.moveToPoint(16,33,20000,{.maxSpeed = 40},false);
+    chassis.turnToPoint(16,32,20000,{},false);
+    chassis.moveToPoint(16,32,20000,{.maxSpeed = 40},false);
     clawMotor.move_relative(360*10, 200);
     //move to the scoring area and move up claw
     liftMotors.move_relative(360*3, 300);
@@ -96,26 +96,28 @@ void autonomous() {
         pros::delay(10);
     }
     openClaw();
+    pros::delay(400);
     chassis.moveToPoint(10,31,20000,{.forwards = false},false);
     //**OPTIONAL FOR ONLYT SCORING PIN**
-    liftMotors.move_absolute(360*1.9, 300);
+    liftMotors.move_absolute(360*1.75, 300);
     // END OF OPTIONAL PART
     //turn to next cup and yoink it
-    chassis.turnToPoint(-19,32.25,20000,{},false);
-    chassis.moveToPoint(-19,32.25,400,{},false);
-    chassis.moveToPoint(-19,32.25,2000,{.maxSpeed = 20},false);
+    chassis.turnToPoint(-12,33,20000,{},false);
+    chassis.moveToPoint(-12,33,400,{},false);
+    chassis.moveToPoint(-12,33,2000,{.maxSpeed = 20},false);
     clawMotor.move_relative(360*20, 200);
     double cmpos = clawMotor.get_position();
     while ((clawMotor.get_position() < cmpos+200)){
         pros::delay(10);
     }
+    pros::delay(100);
     liftMotors.move_absolute(360*3, 300);
     while ((liftMotors.get_position() < 100)){
         pros::delay(10);
     }
     //move to 2nd goal and score
-    chassis.turnToPoint(-12,48,20000,{},false);
-    chassis.moveToPoint(-12,48,1000,{},false);
+    chassis.turnToPoint(-5,48,20000,{.maxSpeed=40},false);
+    chassis.moveToPoint(-5,48,1000,{},false);
     liftMotors.move_absolute(0, 300);
     while ((liftMotors.get_position() > 200)){
         pros::delay(10);
@@ -123,7 +125,7 @@ void autonomous() {
     openClaw();
     //move to other toggle and toggle it
     chassis.moveToPoint(-17,43,2000,{.forwards = false},false);
-    chassis.moveToPoint(-17,90,2000,{.forwards= false},false);
+    chassis.moveToPoint(-10,90,2000,{.forwards= false},false);
     toggleMotor.move_relative(360*5, 200);
     // Move to x: 20 and y: 15, and face heading 90. Timeout set to 4000 ms
     // chassis.moveToPose(20, 15, 90, 4000);
