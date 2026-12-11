@@ -35,7 +35,6 @@ void initialize() {
     liftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     toggleMotor.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
 
-    // liftMotors.tare_position(); I think it does this
 }
 
 /**
@@ -162,14 +161,17 @@ void opcontrol() {
 
     bool pusherPistonExtended = false;
 
-    bool isLifting = false;
-    bool isClosing = false;
-    bool shouldGraspObject = false;
-    bool hasLiftedOffGround = false;
-    bool isToggling = false;
-    int timeSlowed = 0;
-    int time = 0;
-    int timeOfLastScore = 0;
+    // used to turn off motors when button isn't held down
+    bool isLifting = false; // true if R1/R2 is being pressed
+    bool isClosing = false; // true if L1 is pressed
+    bool isToggling = false; // true if L2 or Right is pressed
+
+    bool shouldHoldObject = false; // true if claw grasped an object; if true, claw spins slowly inwards
+    bool hasLiftedOffGround = false; // used to lift claw off ground when grabbing object
+    int timeSlowed = 0; // to detect if claw is going slowly (because it's grabbing an object)
+    int time = 0; // time that program has been running, in ms
+    int timeOfLastLower = 0; // time that lift was last lowered
+    int timeOfLastScore = 0; // time that claw was last opened after lift was lowered
 
     while (true) {
         time += 10;
@@ -181,6 +183,9 @@ void opcontrol() {
 
         if (time > timeOfLastScore + 1000){
             didJustScore = false;
+        }
+        if(time > timeOfLastLower + 1000){
+            didJustLower = false;
         }
         if (leftY < -20 && didJustScore){
             didJustScore = false;
@@ -205,8 +210,8 @@ void opcontrol() {
         // LIFT CONTROLS
         if (controller.get_digital(DIGITAL_R1)){
             setLiftSpeed(600);
-            if (shouldGraspObject && !isLifting){
-                shouldGraspObject = false;
+            if (shouldHoldObject && !isLifting){
+                shouldHoldObject = false;
                 hasLiftedOffGround = false;
             }
             isLifting = true;
@@ -214,14 +219,15 @@ void opcontrol() {
         else if(controller.get_digital(DIGITAL_R2)){
             setLiftSpeed(-450);
             isLifting = true;
+            didJustLower = true;
+            timeOfLastLower = time;
         }
         else if (isLifting){
             setLiftSpeed(0);
             isLifting = false;
         }
         if(controller.get_digital(DIGITAL_B)){
-            score();
-            timeOfLastScore = time;
+            goDown();
         }
 
         // CLAW CONTROLS
@@ -229,25 +235,29 @@ void opcontrol() {
             setClawSpeed(200);
             isClosing = true;
         }
-        else if (shouldGraspObject){
-            setClawSpeed(10);
-            if (clawMotor.get_actual_velocity() == 0){
-                shouldGraspObject = false;
-                setClawSpeed(0);
-            }
-        }
+        // else if (shouldHoldObject){
+        //     setClawSpeed(10);
+        //     if (clawMotor.get_actual_velocity() == 0){
+        //         shouldHoldObject = false;
+        //         setClawSpeed(0);
+        //     }
+        // }
         else if (isClosing){
             setClawSpeed(0);
             isClosing = false;
         }
         if(controller.get_digital(DIGITAL_DOWN)){
             openClaw();
-            shouldGraspObject = false;
+            shouldHoldObject = false;
             hasLiftedOffGround = false;
+            if (didJustLower){
+                didJustScore = true;
+                timeOfLastScore = time;
+            }
         }
         if(isClosing && clawMotor.get_actual_velocity() <= 30){
             if (timeSlowed > 80){
-                shouldGraspObject = true;
+                shouldHoldObject = true;
                 if (!hasLiftedOffGround){
                     liftOffGround();
                     hasLiftedOffGround = true;

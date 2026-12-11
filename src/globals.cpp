@@ -26,6 +26,7 @@ pros::MotorGroup rightMotors({rightFrontPort, rightLittlePort, rightBackPort}); 
 // lift
 pros::MotorGroup liftMotors({-4, 9}, pros::MotorGearset::blue, pros::v5::MotorUnits::degrees); // lift motors - up is positive
 bool didJustScore = false;
+bool didJustLower = false;
 // toggle motor
 pros::Motor toggleMotor(8, pros::MotorGearset::green);
 // claw motor

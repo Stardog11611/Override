@@ -8,16 +8,15 @@ void setLiftSpeed(int rpm){
    liftMotors.move_velocity(rpm);
 }
 
-void score(){
-   liftMotors.move_relative(-300, 300);
-   pros::delay(150);
-   openClaw();
-   didJustScore = true;
-}
+// void score(){
+//    liftMotors.move_relative(-300, 300);
+//    pros::delay(150);
+//    openClaw();
+//    didJustScore = true;
+// }
 
 void goDown(){
-   liftMotors.move_absolute(0,450);
-   closeClaw();
+   liftMotors.move_absolute(0, 450);
 }
 
 void liftOffGround(){
