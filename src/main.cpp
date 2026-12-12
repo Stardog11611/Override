@@ -55,6 +55,77 @@ ASSET(example_txt); // '.' replaced with "_" to make c++ happy
  *
  * This is an example autonomous routine which demonstrates a lot of the features LemLib has to offer
  */
+void skills(){
+    // set position to x:0, y:0, heading:0
+    chassis.setPose(0, 0, 0);
+    clawMotor.move_voltage(200);
+    toggleMotor.tare_position();
+    liftMotors.tare_position();
+    toggleMotor.move_relative(360*5, 200);
+    liftMotors.move_relative(360*1.25, 300);
+    while ((toggleMotor.get_position() < 350*5)){
+        pros::delay(10);
+    }
+    // turn to face heading 90 with a very long timeout
+    chassis.moveToPoint(0,14,3000,{},false);
+    liftMotors.move_absolute(0, 300);
+    while ((liftMotors.get_position() > 200)){
+        pros::delay(10);
+    }
+    openClaw();
+    // go back after placing
+    chassis.moveToPoint(0,3,2000,{.forwards = false}, false);
+    //turn horizontally and move that way
+    chassis.turnToPoint(18,23,20000,{},false);
+    chassis.moveToPoint(18,23,20000,{},false);
+    //turn to pin/cup and move to it and try to grab
+    chassis.turnToPoint(16,32,20000,{},false);
+    chassis.moveToPoint(16,32,20000,{.maxSpeed = 40},false);
+    clawMotor.move_relative(360*10, 200);
+    //move to the scoring area and move up claw
+    liftMotors.move_relative(360*3, 300);
+    while ((liftMotors.get_position() < 100)){
+        pros::delay(10);
+    }
+    chassis.moveToPoint(2,20,20000,{},false);
+    //score and back up
+    liftMotors.move_absolute(0, 300);
+    while ((liftMotors.get_position() > 360)){
+        pros::delay(10);
+    }
+    openClaw();
+    pros::delay(400);
+    //Start of actual difference
+    chassis.moveToPoint(27,45,20000,{.forwards = false},false);
+    chassis.turnToPoint(37,35,20000,{},false);
+    chassis.moveToPoint(37,35,20000,{},false);
+    for (int i = 0; i<4; i++){
+        chassis.setPose(0,0,0);
+        clawMotor.move_relative(360*10, 200);
+        pros::delay(1000);
+        chassis.moveToPoint(0,-10,20000,{.forwards = false},false);
+        liftMotors.move_absolute(360*(3+i), 300);
+        chassis.turnToPoint(15,-10,20000,{},false);
+        while ((liftMotors.get_position() < 300*(3+i))){
+            pros::delay(10);
+        }
+        chassis.moveToPoint(15,-10,20000,{},false);
+        liftMotors.move_absolute(0, 300);
+        pros::delay(200);
+        openClaw();
+        chassis.moveToPoint(0,-10,20000,{.forwards = false},false);
+        chassis.turnToPoint(0,0,20000,{},false);
+        chassis.moveToPoint(0,0,20000,{},false);
+    }
+    clawMotor.move_relative(360*10, 200);
+    liftMotors.move_absolute(360*(4), 300);
+    chassis.turnToPoint(60,-60,20000,{.forwards = false},false);
+    chassis.moveToPoint(60,-60,20000,{.forwards=false},false);
+    liftMotors.move_absolute(0, 300);
+    pros::delay(200);
+    openClaw();
+}
+
 void autonomous() {
     // set position to x:0, y:0, heading:0
     chassis.setPose(0, 0, 0);
