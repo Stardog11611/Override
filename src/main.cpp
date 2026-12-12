@@ -171,9 +171,9 @@ void autonomous() {
     liftMotors.move_absolute(360*1.75, 300);
     // END OF OPTIONAL PART
     //turn to next cup and yoink it
-    chassis.turnToPoint(-12,33,20000,{},false);
-    chassis.moveToPoint(-12,33,400,{},false);
-    chassis.moveToPoint(-12,33,2000,{.maxSpeed = 20},false);
+    chassis.turnToPoint(-10,31,20000,{},false);
+    chassis.moveToPoint(-10,31,350,{},false);
+    chassis.moveToPoint(-10,31,2000,{.maxSpeed = 20},false);
     clawMotor.move_relative(360*20, 200);
     double cmpos = clawMotor.get_position();
     while ((clawMotor.get_position() < cmpos+200)){
@@ -181,14 +181,12 @@ void autonomous() {
     }
     pros::delay(100);
     liftMotors.move_absolute(360*3, 300);
-    while ((liftMotors.get_position() < 100)){
-        pros::delay(10);
-    }
     //move to 2nd goal and score
+    chassis.moveToPoint(-10,33,2000,{.forwards = false},false);
     chassis.turnToPoint(-5,48,20000,{.maxSpeed=40},false);
     chassis.moveToPoint(-5,48,1000,{},false);
-    liftMotors.move_absolute(0, 300);
-    while ((liftMotors.get_position() > 200)){
+    liftMotors.move_absolute(200, 300);
+    while ((liftMotors.get_position() > 250)){
         pros::delay(10);
     }
     openClaw();
