@@ -259,9 +259,9 @@ void opcontrol() {
         if(time > timeOfLastLower + 1000){
             didJustLower = false;
         }
-        if (leftY < -20 && didJustScore){
+        if (leftY < -50 && didJustScore){
             didJustScore = false;
-            pros::delay(100);
+            pros::delay(150);
             goDown();
         }
 
@@ -308,11 +308,7 @@ void opcontrol() {
             isClosing = true;
         }
         else if (shouldHoldObject){
-            setClawSpeed(10);
-            if (clawMotor.get_actual_velocity() == 0){
-                shouldHoldObject = false;
-                setClawSpeed(0);
-            }
+            clawMotor.move_voltage(2000);
         }
         else if (isClosing){
             setClawSpeed(0);
