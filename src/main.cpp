@@ -34,7 +34,6 @@ void initialize() {
 
     liftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     toggleMotor.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
-
 }
 
 /**
@@ -237,21 +236,25 @@ void opcontrol() {
             setClawSpeed(200);
             isClosing = true;
         }
-        // else if (shouldHoldObject){
-        //     setClawSpeed(10);
-        //     if (clawMotor.get_actual_velocity() == 0){
-        //         shouldHoldObject = false;
-        //         setClawSpeed(0);
-        //     }
-        // }
+        else if (shouldHoldObject){
+            setClawSpeed(10);
+            if (clawMotor.get_actual_velocity() == 0){
+                shouldHoldObject = false;
+                setClawSpeed(0);
+            }
+        }
         else if (isClosing){
             setClawSpeed(0);
             isClosing = false;
         }
         if(controller.get_digital(DIGITAL_DOWN)){
-            openClaw();
+            if(shouldHoldObject){
+                setClawSpeed(0);
+            }
             shouldHoldObject = false;
             hasLiftedOffGround = false;
+            isClosing = false;
+            openClaw();
             if (didJustLower){
                 didJustScore = true;
                 timeOfLastScore = time;
