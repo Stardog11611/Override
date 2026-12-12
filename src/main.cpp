@@ -308,7 +308,7 @@ void opcontrol() {
             isClosing = true;
         }
         else if (shouldHoldObject){
-            clawMotor.move_voltage(2000);
+            clawMotor.move_voltage(2500);
         }
         else if (isClosing){
             setClawSpeed(0);
